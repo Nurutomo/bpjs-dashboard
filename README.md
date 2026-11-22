@@ -42,50 +42,36 @@ Aplikasi dibangun menggunakan:
 
 ---
 
-## 🚀 Cara Menjalankan Aplikasi
+## 🚀 Instalasi cepat (Ubuntu/Debian)
 
-### 1. Prasyarat
-- Node.js >= 18.x
-- MySQL 8.x berjalan di localhost (port 3306)
+Jalankan dari root repository. Installer membutuhkan akses root, memasang MariaDB dan Node.js 22 LTS, membuat database serta user aplikasi khusus, memuat schema/data awal tanpa menghapus data yang sudah ada, lalu meng-install dan build backend/frontend.
 
-### 2. Backend (Express.js)
 ```bash
-cd backend
-
-# Buat file backend/.env dan isi variabel berikut (jangan di-commit):
-# MYSQL_HOST=localhost
-# MYSQL_USER=root
-# MYSQL_PASSWORD=<password-mysql-anda>
-# MYSQL_DATABASE=bpjs
-# PORT=5000
-# JWT_SECRET=<secret-acak-panjang-anda>
-
-# Menjalankan Database Seeder (jika ingin populate ulang data):
-npm run seed
-
-# Menjalankan server Express (port 5000):
-npm run dev
-# atau
-npm start
+sudo ./install.sh
 ```
 
-### 3. Frontend (Next.js)
+Installer membuat `backend/.env` dengan password DB dan secret JWT acak jika file tersebut belum ada. File ini tidak boleh dibagikan atau di-commit. Template tersedia di `backend/.env.example`.
+
+Jalankan / hentikan kedua aplikasi bersama-sama:
+
 ```bash
-cd frontend
-
-# Install dependencies jika belum:
-npm install
-
-# Build & Start Next.js:
-npm run build
-npm start
-
-# Atau mode development:
-npm run dev
+./run.sh start    # mulai backend dan frontend
+./run.sh status   # lihat status proses
+./run.sh restart  # restart keduanya
+./run.sh stop     # hentikan keduanya
 ```
 
-Buka browser di: [http://localhost:3000](http://localhost:3000)
-(Next.js secara otomatis merewrite panggilan `/api/*` ke backend `http://localhost:5000/api/*`).
+Aplikasi tersedia di `http://localhost:32780`; API backend di `http://127.0.0.1:32781/api/health`. Log dan PID runtime disimpan di `.run/` (diabaikan Git). Skrip ini berjalan di foreground proses terpisah; untuk lingkungan produksi, kelola proses dengan supervisor/systemd.
+
+### Instalasi manual
+
+- Node.js 22 LTS dan MariaDB.
+- Buat `backend/.env` dari `backend/.env.example`, lalu isi password DB dan secret JWT yang kuat.
+- Buat database dan tabel menggunakan `backend/init.sql`, lalu muat data inventaris awal dari `backend/seed_data.sql`.
+- `cd backend && npm ci && npm run build && npm start`.
+- `cd frontend && npm ci && npm run build && PORT=32780 npm start`.
+
+Frontend meneruskan `/api/*` ke backend di `127.0.0.1:32781`.
 
 ---
 

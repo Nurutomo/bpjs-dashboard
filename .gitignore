@@ -3,6 +3,9 @@
 .claude
 .vscode
 /scripts/
+/.run/
+/backend/dist/
+/INSTALL_CREDENTIALS.txt
 
 # Keep UI screenshots out of Git
 /screenshot-*.png

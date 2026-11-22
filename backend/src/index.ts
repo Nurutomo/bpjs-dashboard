@@ -9,7 +9,8 @@ import pool from "./db";
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const app = express();
-const PORT = process.env.PORT || 32781;
+const PORT = Number(process.env.PORT || 32781);
+const HOST = process.env.HOST || "127.0.0.1";
 const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!JWT_SECRET) {
@@ -869,6 +870,6 @@ app.post("/api/tax-calculator", (req: Request, res: Response) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`[BPJS Stock Opname API] Server running on http://127.0.0.1:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`[BPJS Stock Opname API] Server running on http://${HOST}:${PORT}`);
 });
