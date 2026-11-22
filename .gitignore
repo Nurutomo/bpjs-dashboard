@@ -1,0 +1,8 @@
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+.claude
+.vscode
+/scripts/
+
+# Keep UI screenshots out of Git
+/screenshot-*.png
