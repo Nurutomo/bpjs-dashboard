@@ -27,15 +27,10 @@ import {
   AlertTriangle,
   RefreshCw,
   Filter,
-  Receipt,
-  Copy,
   Calendar,
   User,
-  Truck,
   Lock,
   ShieldCheck,
-  Bookmark,
-  BookmarkCheck,
 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -73,14 +68,7 @@ interface SubmittedRequest {
 }
 
 export default function KaryawanPortal() {
-  const [activeTab, setActiveTab] = useState<"form" | "track" | "history">("form");
-
-  // Tracking Resi State (seperti cek resi paket)
-  const [trackingNumberInput, setTrackingNumberInput] = useState("");
-  const [trackedRequest, setTrackedRequest] = useState<any | null>(null);
-  const [trackingLoading, setTrackingLoading] = useState(false);
-  const [trackingError, setTrackingError] = useState("");
-  const [copiedResi, setCopiedResi] = useState(false);
+  const [activeTab, setActiveTab] = useState<"form" | "history">("form");
 
   // Inventory items for selection
   const [availableItems, setAvailableItems] = useState<InventoryOption[]>([]);
@@ -237,7 +225,7 @@ export default function KaryawanPortal() {
       if (!res.ok || !json.data) {
         setManualAddMsg({
           type: "error",
-          text: json.error || `Pengajuan "${query}" tidak ditemukan. Pastikan nomor ID atau Resi benar.`,
+          text: json.error || `Pengajuan "${query}" tidak ditemukan. Pastikan nomor pengajuan atau ID benar.`,
         });
         return;
       }
@@ -566,50 +554,6 @@ export default function KaryawanPortal() {
     }
   };
 
-  // Track Request by No. Resi / Pengajuan (seperti cek resi paket)
-  const handleTrackRequest = async (searchNo?: string) => {
-    const targetNo = (searchNo || trackingNumberInput).trim();
-    if (!targetNo) {
-      setTrackingError("Silakan masukkan nomor pengajuan / resi Anda.");
-      return;
-    }
-
-    try {
-      setTrackingLoading(true);
-      setTrackingError("");
-      const res = await fetch(`/api/requests/${encodeURIComponent(targetNo)}`);
-      const json = await res.json();
-      if (!res.ok) {
-        setTrackedRequest(null);
-        setTrackingError(
-          json.error || "Nomor pengajuan tidak ditemukan. Periksa kembali nomor resi yang Anda masukkan."
-        );
-        return;
-      }
-      setTrackedRequest(json.data);
-      setTrackingNumberInput(json.data.request_no);
-    } catch (err) {
-      console.error("Gagal melacak nomor resi:", err);
-      setTrackingError("Terjadi gangguan koneksi saat mencari nomor resi pengajuan.");
-    } finally {
-      setTrackingLoading(false);
-    }
-  };
-
-  const handleOpenTrackingForNo = (reqNo: string) => {
-    setTrackingNumberInput(reqNo);
-    setActiveTab("track");
-    handleTrackRequest(reqNo);
-  };
-
-  const handleCopyResi = (text: string) => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedResi(true);
-      setTimeout(() => setCopiedResi(false), 2000);
-    }
-  };
-
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
@@ -703,18 +647,6 @@ export default function KaryawanPortal() {
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Input Permintaan Baru</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("track")}
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                activeTab === "track"
-                  ? "bg-emerald-600 text-white font-semibold shadow-xs"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-              }`}
-            >
-              <Receipt className="w-3.5 h-3.5" />
-              <span>Lacak Resi Pengajuan</span>
             </button>
             <button
               type="button"
@@ -1163,358 +1095,6 @@ export default function KaryawanPortal() {
           </div>
         )}
 
-        {/* TAB 2: TRACK RESI (CEK STATUS PENGAMBILAN BARANG ALA RESI PAKET) */}
-        {activeTab === "track" && (
-          <div className="space-y-6">
-            {/* Search Box Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-xs text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 mx-auto flex items-center justify-center shadow-xs">
-                <Receipt className="w-6 h-6" />
-              </div>
-              <div className="max-w-md mx-auto">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Lacak Resi & Status Pengambilan Barang
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Masukkan Nomor Resi/Pengajuan yang Anda terima untuk memuat data barang dan memantau status serah terima barang di gudang.
-                </p>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleTrackRequest();
-                }}
-                className="max-w-xl mx-auto flex flex-col sm:flex-row gap-2 pt-2"
-              >
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan Nomor Resi (contoh: REQ-202610-0005)..."
-                    value={trackingNumberInput}
-                    onChange={(e) => setTrackingNumberInput(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 rounded-xl border border-slate-300 dark:border-slate-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 transition-all uppercase placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={trackingLoading || !trackingNumberInput.trim()}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-all shrink-0"
-                >
-                  {trackingLoading ? (
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Search className="w-4 h-4" />
-                  )}
-                  <span>{trackingLoading ? "Memuat..." : "Lacak Resi"}</span>
-                </button>
-              </form>
-
-              {/* Quick Tracking Resi - Hanya menampilkan pengajuan dari localStorage (Privasi) */}
-              {requestsList.length > 0 ? (
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="text-[11px] font-medium flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                    <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>Resi Anda di Perangkat Ini:</span>
-                  </span>
-                  {requestsList.map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => handleOpenTrackingForNo(r.request_no)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-800 dark:hover:text-emerald-300 hover:border-emerald-300 dark:hover:border-emerald-700 text-slate-700 dark:text-slate-300 font-mono text-[11px] font-bold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer flex items-center gap-1"
-                      title={`Lacak resi saya: ${r.request_no}`}
-                    >
-                      <span>{r.request_no}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="pt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/80 dark:bg-slate-800/50 py-1.5 px-3 rounded-xl max-w-lg mx-auto border border-slate-200 dark:border-slate-800">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Privasi Terjaga: Pengajuan orang lain tidak ditampilkan. Masukkan No. Resi atau ID untuk melacak.</span>
-                </div>
-              )}
-
-              {/* Error Message */}
-              {trackingError && (
-                <div className="max-w-xl mx-auto p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                  <span>{trackingError}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Tracked Request Resi Card */}
-            {trackedRequest ? (
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden animate-in fade-in duration-300">
-                {/* Resi Ticket Header */}
-                <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-emerald-50/70 via-teal-50/40 to-slate-50 dark:from-emerald-950/40 dark:via-teal-950/20 dark:to-slate-900">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span className="px-2 py-0.5 rounded-md font-bold text-[10px] bg-emerald-600 text-white uppercase tracking-wider">
-                          Resi Resmi Pengambilan Barang
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          Diajukan: {new Date(trackedRequest.created_at).toLocaleString("id-ID")}
-                        </span>
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-mono font-extrabold text-slate-900 dark:text-slate-100 tracking-tight flex flex-wrap items-center gap-2 sm:gap-3">
-                        <span>{trackedRequest.request_no}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyResi(trackedRequest.request_no)}
-                          className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs flex items-center gap-1 font-sans font-medium transition-colors cursor-pointer"
-                          title="Salin Nomor Resi"
-                        >
-                          {copiedResi ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">Tersalin!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span className="text-[11px]">Salin</span>
-                            </>
-                          )}
-                        </button>
-                      </h3>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {getStoredRequestIds().includes(Number(trackedRequest.id)) ? (
-                        <span className="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
-                          <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span className="hidden sm:inline">Tersimpan di Riwayat Anda</span>
-                          <span className="sm:hidden">Tersimpan</span>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            addStoredRequestId(Number(trackedRequest.id));
-                            loadRequestsHistory();
-                          }}
-                          className="px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-                        >
-                          <Bookmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span>Simpan ke Riwayat Saya</span>
-                        </button>
-                      )}
-
-                    </div>
-                  </div>
-                </div>
-
-                {/* Visual Parcel-Style Tracking Progress Stepper */}
-                <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60">
-                  <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Lacak Status Proses Barang (Timeline)</span>
-                  </h4>
-
-                  {/* Stepper Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-                    {/* Step 1: Diajukan */}
-                    <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-1">
-                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>1. Permintaan Dibuat</span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                        Oleh: {trackedRequest.employee_name}
-                      </p>
-                      <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono">
-                        {new Date(trackedRequest.created_at).toLocaleDateString("id-ID")}
-                      </div>
-                    </div>
-
-                    {/* Step 2: Persetujuan Otomatis */}
-                    <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-1">
-                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>2. Disetujui Otomatis</span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                        Tanpa perlu approval admin
-                      </p>
-                      <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                        Sistem Otomatis Aktif
-                      </div>
-                    </div>
-
-                    {/* Step 3: Alokasi Stok */}
-                    <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-1">
-                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>3. Stok Gudang Dipotong</span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                        {trackedRequest.items?.length || 0} Macam barang dialokasikan
-                      </p>
-                      <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                        Stok Fisik Aman
-                      </div>
-                    </div>
-
-                    {/* Step 4: Status Pengambilan Fisik */}
-                    <div
-                      className={`p-3.5 rounded-xl border space-y-1 ${
-                        trackedRequest.status === "completed"
-                          ? "border-blue-300 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/50 text-blue-900 dark:text-blue-300"
-                          : trackedRequest.status === "rejected"
-                          ? "border-rose-300 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/50 text-rose-900 dark:text-rose-300"
-                          : "border-emerald-400 dark:border-emerald-500/70 bg-emerald-50/50 dark:bg-emerald-950/40 ring-2 ring-emerald-500/20 dark:ring-emerald-500/30 text-emerald-950 dark:text-emerald-200"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 text-xs font-bold">
-                        {trackedRequest.status === "completed" ? (
-                          <>
-                            <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                            <span>4. Selesai Diambil</span>
-                          </>
-                        ) : trackedRequest.status === "rejected" ? (
-                          <>
-                            <X className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                            <span>4. Dibatalkan</span>
-                          </>
-                        ) : (
-                          <>
-                            <Package className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 animate-pulse" />
-                            <span className="text-emerald-800 dark:text-emerald-300">4. Siap Diambil di Gudang</span>
-                          </>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                        {trackedRequest.status === "completed"
-                          ? "Barang telah diserahterimakan"
-                          : trackedRequest.status === "rejected"
-                          ? "Permintaan dibatalkan"
-                          : "Tunjukkan nomor resi ke petugas logistik"}
-                      </p>
-                      <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                        Lokasi: Gudang KC Surabaya
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Requester & Department Details */}
-                <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs">
-                  <div className="space-y-1">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium">Nama Pemohon:</span>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-1.5">
-                      <User className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                      <span>{trackedRequest.employee_name}</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium">Unit Kerja / Bagian:</span>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-1.5">
-                      <Building2 className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                      <span>{trackedRequest.department}</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium">Tanggal Pengambilan:</span>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                      <span>
-                        {trackedRequest.request_date
-                          ? new Date(trackedRequest.request_date).toLocaleDateString("id-ID", {
-                              day: "numeric",
-                              month: "long",
-                              year: "numeric",
-                            })
-                          : "-"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {trackedRequest.purpose && (
-                    <div className="sm:col-span-3 pt-2 text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800">
-                      <strong className="text-slate-700 dark:text-slate-200">Keperluan:</strong> {trackedRequest.purpose}
-                    </div>
-                  )}
-                </div>
-
-                {/* Items List in Resi */}
-                <div className="p-4 sm:p-6 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                      Rincian Barang ({trackedRequest.items?.length || 0} Macam)
-                    </h4>
-                    <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                      Total: {trackedRequest.items?.reduce((acc: number, it: any) => acc + Number(it.quantity || 0), 0)} Unit
-                    </span>
-                  </div>
-
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden text-xs">
-                    {trackedRequest.items?.map((it: any, i: number) => (
-                      <div
-                        key={i}
-                        className="p-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[11px] flex items-center justify-center shrink-0">
-                            {i + 1}
-                          </span>
-                          <div>
-                            <div className="font-bold text-slate-900 dark:text-slate-100">{it.item_name}</div>
-                            {it.notes && (
-                              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                Catatan: <em>{it.notes}</em>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="text-right">
-                          <span className="font-extrabold text-sm text-emerald-800 dark:text-emerald-400">
-                            {it.quantity} {it.unit}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Warehouse Pickup Note Box */}
-                  <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-                    <div className="font-bold flex items-center gap-1.5">
-                      <Package className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-                      <span>Petunjuk Pengambilan di Gudang:</span>
-                    </div>
-                    <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-                      Silakan datang ke Unit Pengendalian Operasional & Logistik KC Surabaya dengan menyebutkan Nomor Resi <strong>{trackedRequest.request_no}</strong> kepada petugas untuk serah terima barang.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* Prompt when no resi is loaded yet */
-              <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 mx-auto flex items-center justify-center">
-                  <Package className="w-6 h-6" />
-                </div>
-                <div className="max-w-sm mx-auto">
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                    Belum Ada Resi yang Dimuat
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Ketik ID atau nomor pengajuan di atas untuk melihat status dan rincian pengajuan.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         {/* TAB 3: HISTORY VIEW */}
         {activeTab === "history" && (
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -1569,7 +1149,7 @@ export default function KaryawanPortal() {
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
-                    placeholder="Contoh: REQ-202610-0005 atau ID: 5"
+                    placeholder="Contoh: REQ-202610-0005 atau ID 5"
                     value={manualAddIdInput}
                     onChange={(e) => setManualAddIdInput(e.target.value)}
                     className="w-full sm:w-60 px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
@@ -1651,14 +1231,6 @@ export default function KaryawanPortal() {
                               <Plus className="w-3.5 h-3.5" />
                               <span>Ajukan Permintaan Baru</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab("track")}
-                              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-colors"
-                            >
-                              <Receipt className="w-3.5 h-3.5" />
-                              <span>Lacak via Nomor ID</span>
-                            </button>
                           </div>
                         </div>
                       </td>
@@ -1675,15 +1247,7 @@ export default function KaryawanPortal() {
                       .map((req) => (
                         <tr key={req.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 even:bg-slate-50/40 dark:even:bg-slate-800/20 transition-colors">
                           <td className="py-3 px-4 font-mono font-bold text-slate-800 dark:text-slate-200">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenTrackingForNo(req.request_no)}
-                              className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:underline cursor-pointer flex items-center gap-1 text-left"
-                              title="Klik untuk memuat dan melacak resi pengajuan ini"
-                            >
-                              <Receipt className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                              <span>{req.request_no}</span>
-                            </button>
+                            {req.request_no}
                           </td>
                           <td className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">
                             {req.employee_name}
@@ -1705,15 +1269,6 @@ export default function KaryawanPortal() {
                           </td>
                           <td className="py-3 px-3 text-center">
                             <div className="flex items-center justify-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenTrackingForNo(req.request_no)}
-                                className="px-2 py-1 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 transition-colors cursor-pointer flex items-center gap-1 font-semibold text-[11px]"
-                                title="Lacak resi pengajuan ini"
-                              >
-                                <Receipt className="w-3.5 h-3.5" />
-                                <span>Lacak Resi</span>
-                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleOpenDetail(req.id)}

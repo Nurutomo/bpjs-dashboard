@@ -56,7 +56,7 @@ export default function HomeSelection() {
             <span className="truncate">Portal Layanan Terpadu Logistik & Aset Kantor</span>
           </div>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-            Pilih Akses Pengguna
+            E-STOP (Electronic Stock Opname)
           </h1>
           <p className="text-xs sm:text-sm md:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
             Silakan pilih portal layanan sesuai dengan kebutuhan Anda: input permintaan barang operasional atau kelola master data dan dashboard stock opname.
