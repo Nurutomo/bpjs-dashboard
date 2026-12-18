@@ -122,4 +122,4 @@ log "Installing frontend dependencies and building"
 run_as_install_user bash -lc "cd '$FRONTEND_DIR' && npm ci && npm run build"
 
 log "Installation complete"
-printf '\nStart both applications:\n  ./run.sh start\n  ./run.sh status\n  ./run.sh stop\n\nBackend API: http://127.0.0.1:32781/api/health\nFrontend:    http://localhost:32780\n'
+printf '\nStart both applications (defaults: frontend 3000, backend 5000):\n  ./run.sh start\n  ./run.sh status\n  ./run.sh stop\n\nBackend API: http://127.0.0.1:5000/api/health\nFrontend:    http://localhost:3000\n'

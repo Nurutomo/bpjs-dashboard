@@ -52,16 +52,37 @@ sudo ./install.sh
 
 Installer membuat `backend/.env` dengan password DB dan secret JWT acak jika file tersebut belum ada. File ini tidak boleh dibagikan atau di-commit. Template tersedia di `backend/.env.example`.
 
+### Membuat atau mengubah login admin
+
+Jalankan dari direktori backend. Script interaktif ini dapat membuat akun admin atau mengubah username, nama tampilan, dan password akun yang sudah ada. Password dimasukkan tanpa ditampilkan dan minimal 12 karakter.
+
+```bash
+cd backend
+npm run admin:user
+```
+
+Pastikan MariaDB berjalan dan `backend/.env` sudah dikonfigurasi. Untuk mengubah akun, masukkan username yang saat ini digunakan; biarkan username atau nama tampilan kosong untuk mempertahankan nilainya.
+
+Atau buat/perbarui login admin tanpa interaktif (password acak bila tidak diberikan):
+
+```bash
+./generate-admin-login.sh
+ADMIN_USERNAME=admin ADMIN_PASSWORD='password-panjang-anda' ./generate-admin-login.sh
+```
+
 Jalankan / hentikan kedua aplikasi bersama-sama:
 
 ```bash
-./run.sh start    # mulai backend dan frontend
-./run.sh status   # lihat status proses
-./run.sh restart  # restart keduanya
-./run.sh stop     # hentikan keduanya
+./run.sh start          # mulai backend (5000) dan frontend (3000)
+./run.sh status         # lihat status proses
+./run.sh restart        # restart keduanya
+./run.sh stop           # hentikan keduanya
+# Atau override: ./run.sh start <frontend_port> <backend_port>
 ```
 
-Aplikasi tersedia di `http://localhost:32780`; API backend di `http://127.0.0.1:32781/api/health`. Log dan PID runtime disimpan di `.run/` (diabaikan Git). Skrip ini berjalan di foreground proses terpisah; untuk lingkungan produksi, kelola proses dengan supervisor/systemd.
+Kedua port wajib diisi: port frontend dulu, lalu port backend. Port backend dipakai frontend untuk meneruskan `/api/*`.
+
+Aplikasi tersedia di `http://localhost:3000`; API backend di `http://127.0.0.1:5000/api/health`. Log dan PID runtime disimpan di `.run/` (diabaikan Git). Skrip ini berjalan di foreground proses terpisah; untuk lingkungan produksi, kelola proses dengan supervisor/systemd.
 
 ### Instalasi manual
 
@@ -69,9 +90,9 @@ Aplikasi tersedia di `http://localhost:32780`; API backend di `http://127.0.0.1:
 - Buat `backend/.env` dari `backend/.env.example`, lalu isi password DB dan secret JWT yang kuat.
 - Buat database dan tabel menggunakan `backend/init.sql`, lalu muat data inventaris awal dari `backend/seed_data.sql`.
 - `cd backend && npm ci && npm run build && npm start`.
-- `cd frontend && npm ci && npm run build && PORT=32780 npm start`.
+- `cd frontend && npm ci && npm run build && PORT=3000 npm start`.
 
-Frontend meneruskan `/api/*` ke backend di `127.0.0.1:32781`.
+Frontend meneruskan `/api/*` ke backend di `127.0.0.1:5000` saat dijalankan melalui `run.sh`. Untuk menjalankan manual dengan port backend lain, ubah destination rewrite di `frontend/next.config.ts` lalu build ulang.
 
 ---
 
